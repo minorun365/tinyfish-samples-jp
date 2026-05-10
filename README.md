@@ -27,14 +27,11 @@ python3 tinyfish_sample.py
 [Strands Agents](https://strandsagents.com/) のカスタムツールとして TinyFish 検索を渡し、Bedrock の Claude に回答させる対話型サンプル。
 
 ```bash
-aws sso login --profile <プロファイル名>     # Bedrock を使える AWS 認証
+aws sso login --profile <プロファイル名>
 
-uv run strands_tinyfish_agent.py             # 対話モード（質問を打ち込む / exit で終了）
-uv run strands_tinyfish_agent.py "質問"      # 1問だけ実行して終了
+uv run strands_tinyfish_agent.py
+uv run strands_tinyfish_agent.py "KAGのみのるんって誰？"
 ```
-
-- AWS の設定は環境変数で指定: `AWS_PROFILE` / `AWS_REGION`（既定 `us-east-1`）/ `BEDROCK_MODEL_ID`（既定 `us.anthropic.claude-sonnet-4-6`）
-- システムの `python3` が古くても OK。スクリプト先頭の [PEP 723](https://peps.python.org/pep-0723/) メタデータにより `uv run` が Python 3.10+ と依存（`strands-agents` 等）を自動セットアップする
 
 ## DuckDuckGo / Tavily との違い
 
