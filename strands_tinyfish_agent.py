@@ -8,16 +8,16 @@
 # ///
 """Strands Agents から TinyFish の検索（＋本文取得）を使うサンプル
 
-- LLM        : Amazon Bedrock の Claude（AWS プロファイル `sandbox`、us-east-1）
+- LLM        : Amazon Bedrock の Claude（既定リージョン us-east-1 / モデル us.anthropic.claude-sonnet-4-6）
 - ツール      : TinyFish Search API（無料・クレジット消費なし）/ Fetch API（無料）
 - フレームワーク: Strands Agents（@tool デコレータでカスタムツールを定義）
 
 実行（uv が依存を自動解決してくれる。Python 3.10+ も uv が用意）:
-    uv run strands_tinyfish_agent.py
-    uv run strands_tinyfish_agent.py "AgentCore の最新アップデートを調べて"
+    uv run strands_tinyfish_agent.py                     # 対話モード
+    uv run strands_tinyfish_agent.py "質問"              # 1問だけ実行
 
-事前に AWS SSO ログインが必要:
-    aws sso login --profile sandbox
+事前に Bedrock を使える AWS 認証が必要（AWS_PROFILE / AWS_REGION 等の環境変数で指定可）:
+    aws sso login --profile <プロファイル名>
 """
 
 import json
@@ -32,8 +32,9 @@ from strands.models import BedrockModel
 
 # --- 設定 --------------------------------------------------------------------
 
-# すべて環境変数で上書き可能（デフォルトは作者の検証環境）
-AWS_PROFILE = os.environ.get("AWS_PROFILE", "sandbox")
+# AWS 認証は環境変数で指定（未設定なら boto3 標準の認証チェーンに任せる）。
+#   例: AWS_PROFILE=myprofile AWS_REGION=us-east-1 uv run strands_tinyfish_agent.py
+AWS_PROFILE = os.environ.get("AWS_PROFILE")          # None なら既定の認証情報を使う
 AWS_REGION = os.environ.get("AWS_REGION", "us-east-1")
 # Bedrock の Claude モデル（us. クロスリージョン推論プロファイル）
 MODEL_ID = os.environ.get("BEDROCK_MODEL_ID", "us.anthropic.claude-sonnet-4-6")
@@ -154,7 +155,7 @@ def ask(agent: Agent, prompt: str) -> None:
 
 
 def main() -> None:
-    print(f"AWS profile: {AWS_PROFILE} / region: {AWS_REGION} / model: {MODEL_ID}")
+    print(f"AWS profile: {AWS_PROFILE or '(既定の認証情報)'} / region: {AWS_REGION} / model: {MODEL_ID}")
     agent = build_agent()
 
     # 引数があればそれを 1 回だけ実行（バッチ用途）
